@@ -1,4 +1,4 @@
-package com.lucasCarvalho2508.api_gerenciamentoPedidos.infrastructe.entity;
+package com.lucasCarvalho2508.api_gerenciamentoPedidos.infrastructure.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
