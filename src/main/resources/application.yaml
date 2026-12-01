@@ -1,12 +1,13 @@
 spring:
   application:
     name: api-gerenciamentoPedidos
+  mongodb:
+    authentication-database: admin
+    host: localhost
+    port: 27017
+    database: pedidosdb
+    username: admin
+    password: "123"
   data:
     mongodb:
-      authentication-database: admin
       auto-index-creation: true
-      host: localhost
-      port: 27017
-      database: pedidosdb
-      username: admin
-      password: 123
