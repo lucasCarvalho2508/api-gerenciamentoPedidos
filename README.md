@@ -2,7 +2,7 @@
 
 API desenvolvida com Java 21 e Spring Boot para processar eventos de pedidos criados enviados pelo RabbitMQ e preparar os dados para armazenamento no MongoDB.
 
-> Estado atual: a aplicação possui o listener configurado e registra as mensagens recebidas no log. Ainda não expõe endpoints HTTP nem persiste os pedidos no MongoDB.
+> Estado atual: o listener consome o evento, calcula o valor total e persiste no MongoDB; a consulta é via REST com Swagger (`/swagger-ui.html`). Demonstração de portfólio: dados fictícios via `DEMO_SEED=true`.
 
 ## Tecnologias
 
@@ -221,18 +221,22 @@ Execute todos os testes:
 
 ## Limitações atuais
 
-- Não existem controllers REST ou outros endpoints HTTP.
-- O listener não calcula o valor total do pedido.
-- Os pedidos não são convertidos ou persistidos no MongoDB.
-- Não há repositorios ou serviços de negócio implementados.
-- Não há tratamento explícito de mensagens inválidas.
+- Sem DLQ: mensagem que falha ao persistir é registrada no log e rejeitada sem requeue (não trava a fila, mas também não é reprocessada).
+- Sem autenticação nos endpoints (demonstração de portfólio com dados fictícios).
 
-## Próximos passos sugeridos
+## Deploy no Railway (demo de portfólio, mesmo projeto das outras APIs)
 
-- Criar um `MongoRepository<Pedido, String>` ou `MongoRepository<Pedido, Long>`.
-- Converter `PedidoCriadoEvento` em `Pedido` e `ItemCriadoEvento` em `ItemPedido`.
-- Calcular `valorTotal` pela soma de `precoUnitario * quantidade`.
-- Persistir o pedido na coleção `pedidos`.
-- Criar endpoints REST para consulta e filtragem de pedidos.
-- Adicionar configuração segura de usuários RabbitMQ e MongoDB.
-- Adicionar testes unitários e de integração.
+No projeto do Railway (o mesmo da fisio), adicione os serviços **MongoDB** e **RabbitMQ** e este repositório como serviço (o `Dockerfile` da raiz é detectado). Variáveis do serviço da API:
+
+```text
+SPRING_DATA_MONGODB_URI=${{MongoDB.MONGO_URL}}
+SPRING_RABBITMQ_HOST=${{RabbitMQ.RAILWAY_PRIVATE_DOMAIN}}
+SPRING_RABBITMQ_PORT=5672
+SPRING_RABBITMQ_USERNAME=${{RabbitMQ.RABBITMQ_DEFAULT_USER}}
+SPRING_RABBITMQ_PASSWORD=${{RabbitMQ.RABBITMQ_DEFAULT_PASS}}
+DEMO_SEED=true
+```
+
+(Ajuste `MongoDB`/`RabbitMQ` se os serviços tiverem outro nome no projeto. Alternativa ao host/porta: `SPRING_RABBITMQ_ADDRESSES=host:5672`.)
+
+Gere o domínio público do serviço e abra `/swagger-ui.html`: `GET /pedidos` lista os pedidos fictícios 1001–1003 do seed; `POST /pedidos` registra um novo com o mesmo contrato do evento; publicar na fila `btg-pactual-order-created` também persiste. Com Rabbit/Mongo fora do ar a API sobe e o Swagger abre (listener reconecta em segundo plano; consulta sem Mongo responde 503 com explicação). `RABBIT_LISTENER_AUTO_STARTUP=false` sobe sem mensageria.

@@ -1,3 +1,37 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
     name: api-gerenciamentoPedidos
+  data:
+    mongodb:
+      # Railway: SPRING_DATA_MONGODB_URI=${{MongoDB.MONGO_URL}}
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/pedidos}
+  rabbitmq:
+    # Railway (mesmo projeto, rede privada): host = domínio privado do
+    # serviço RabbitMQ; ou defina SPRING_RABBITMQ_ADDRESSES=host:porta.
+    addresses: ${SPRING_RABBITMQ_ADDRESSES:${SPRING_RABBITMQ_HOST:localhost}:${SPRING_RABBITMQ_PORT:5672}}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    connection-timeout: 5s
+    listener:
+      simple:
+        # Com Rabbit fora do ar o container fica tentando reconectar em
+        # segundo plano; a API e o Swagger sobem mesmo assim. Para subir
+        # sem mensageria: RABBIT_LISTENER_AUTO_STARTUP=false.
+        auto-startup: ${RABBIT_LISTENER_AUTO_STARTUP:true}
+
+# Seed com pedidos fictícios (só demonstração): DEMO_SEED=true
+demo:
+  seed: ${DEMO_SEED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
